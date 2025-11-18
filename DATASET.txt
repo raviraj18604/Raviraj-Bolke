@@ -1,0 +1,96 @@
+# Import necessary libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+# Set visualization style
+sns.set_style("whitegrid")
+# Allows plots to be displayed inline in Jupyter
+%matplotlib inline
+
+# --- 1. Choose a simple, publicly available dataset (Iris) ---
+print("## 1. Data Loading and Initial Inspection")
+print("----------------------------------------")
+
+# Load the Iris dataset directly from Seaborn for convenience
+# Note: For real-world projects, you would use pd.read_csv('your_data.csv')
+iris = sns.load_dataset('iris')
+
+# Display the first few rows of the dataset
+print("First 5 rows of the Iris Dataset:")
+print(iris.head())
+print("\n")
+
+# Display the dataset's structure (columns, non-null values, data types)
+print("Dataset Information:")
+iris.info()
+print("\n")
+
+# --- 2. Clean the data, handle missing values, and perform basic statistical analysis ---
+print("## 2. Data Cleaning and Statistical Analysis")
+print("-------------------------------------------")
+
+# Check for missing values
+print("Count of Missing Values in Each Column:")
+print(iris.isnull().sum())
+print("\n")
+
+# Observation: The Iris dataset is clean and has no missing values.
+# If it had missing values (e.g., in 'sepal_length'), we might impute:
+# iris['sepal_length'].fillna(iris['sepal_length'].mean(), inplace=True)
+# Or drop rows with missing data:
+# iris.dropna(inplace=True)
+
+# Perform basic statistical analysis
+print("Descriptive Statistics for Numerical Features:")
+print(iris.describe())
+print("\n")
+
+# Get counts of the target variable ('species')
+print("Value Counts for the Target Variable ('species'):")
+print(iris['species'].value_counts())
+print("\n")
+
+# --- 3. Visualize data distributions, correlations, and key patterns ---
+print("## 3. Data Visualization (EDA)")
+print("-------------------------------")
+
+# 3.1. Distribution of features (Univariate Analysis)
+print("Creating Histograms for feature distributions...")
+iris.hist(figsize=(10, 8), bins=15, color='skyblue', edgecolor='black')
+plt.suptitle('Histograms of Iris Features', y=1.02)
+plt.tight_layout()
+plt.show()
+
+# 3.2. Box Plots for distribution and outliers (Univariate Analysis by Group)
+print("Creating Box Plots for feature distributions by 'species'...")
+plt.figure(figsize=(12, 10))
+for i, feature in enumerate(['sepal_length', 'sepal_width', 'petal_length', 'petal_width']):
+    plt.subplot(2, 2, i + 1)
+    sns.boxplot(x='species', y=feature, data=iris, palette='viridis')
+    plt.title(f'Box Plot of {feature} by Species')
+plt.tight_layout()
+plt.show()
+
+# 3.3. Correlation Matrix (Bivariate Analysis)
+print("Creating a Heatmap for the Correlation Matrix...")
+# Calculate the correlation matrix
+correlation_matrix = iris.drop(columns=['species']).corr()
+plt.figure(figsize=(8, 6))
+sns.heatmap(correlation_matrix, annot=True, cmap='coolwarm', fmt=".2f", linewidths=.5)
+plt.title('Correlation Matrix of Iris Features')
+plt.show()
+print("Observation: Petal Length and Petal Width are highly correlated (~0.96).")
+
+# 3.4. Pair Plot (Multi-variate Analysis)
+print("Creating a Pair Plot to visualize all feature relationships...")
+# A pair plot shows scatter plots for all pairs of features and histograms for single features
+sns.pairplot(iris, hue='species', palette='husl')
+plt.suptitle('Pair Plot of Iris Features by Species', y=1.02)
+plt.show()
+
+print("\n--- EDA Complete ---")
+print("Key Patterns Observed:")
+print("* **Petal Features:** Petal Length and Width are the most effective features for separating the three species.")
+print("* **Setosa Species:** This species is clearly separated from the other two across most feature plots.")
+print("* **High Correlation:** There is a very high positive correlation between Petal Length and Petal Width ($r \approx 0.96$).")
